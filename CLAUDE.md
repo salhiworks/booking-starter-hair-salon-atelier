@@ -6,7 +6,7 @@ in Portland, Oregon) for the owner to make their own. Its identity lives in
 Vite + React + TypeScript, plain CSS, one HTML page (sections + an in-page
 booking flow) plus the packaged admin dashboard at `/admin/`.
 
-Booking runs on **@profitstudio/booking-engine 2.0.0-beta.3** (exact version;
+Booking runs on **@profitstudio/booking-engine 2.0.0-beta.4** (exact version;
 see `booking-engine.lock.json`). Read these before touching booking code — they
 win over anything else on technical points:
 
@@ -190,6 +190,11 @@ words and palette, keep the system.
   appointment shortly." · confirmed → "You're booked." · always show `reference`
   (on the ticket). Online booking off (or `BOOKING_DISABLED`) → "Book by phone or
   email for now".
+- Read the engine's answer strictly (`src/lib/bookingStatus.ts`): say "booked" only when `status === 'confirmed'`
+  and "request received" only when it is `'pending'` — never treat "not pending" as booked. `BOOKING_INACTIVE`
+  (the code was accepted earlier, but the request was declined, cancelled or not confirmed in time) is never a
+  success: show "This request is no longer active. Please choose a new time or contact the business." with the
+  reference, go back to the times, and forget the remembered code so no recovery path verifies it again.
 - `PREVIEW_MODE` → "Preview: nothing was saved" notice, never a success screen.
   `SLOT_UNAVAILABLE` → "… was just taken by someone else", fresh times with the
   taken one struck in place, details kept.

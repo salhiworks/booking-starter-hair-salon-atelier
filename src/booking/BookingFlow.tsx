@@ -17,6 +17,7 @@ import {
   type Slot,
 } from '@profitstudio/booking-engine';
 import { Notice } from '../components/Notice';
+import { answerOf, inactiveText, isInactive, referenceOf } from '../lib/bookingStatus';
 import { engine } from '../lib/engine';
 import { settle, toLoad, type Load } from '../lib/load';
 import {
@@ -354,10 +355,26 @@ export function BookingFlow({
     };
   }
 
+  /**
+   * The code was accepted earlier, but the request is no longer active — the
+   * salon declined or cancelled it, or it was not confirmed in time (engine
+   * BOOKING_INACTIVE). Never a booking: forget the typed code so no recovery path
+   * verifies it again, and go back to the times with the salon's contact details.
+   */
+  function requestInactive(reference: string | null) {
+    setCode((prev) => ({ ...prev, value: '', fieldError: null, problem: null, note: null }));
+    const reach = [business.contact?.phone, business.contact?.email].filter(Boolean).join(' · ');
+    navigate({ type: 'slotGone', taken: false, text: reach ? `${inactiveText(reference)} ${reach}` : inactiveText(reference) });
+  }
+
   /** verifyBooking() or resendVerificationCode() said no (INTEGRATION.md §7–§8). */
   function codeFailed(error: EngineError, from: 'verify' | 'resend', codeLength: number) {
     if (error.code === 'BOOKING_DISABLED') {
       onBookingDisabled();
+      return;
+    }
+    if (isInactive(error)) {
+      requestInactive(referenceOf(error));
       return;
     }
     // The request is over: back to the times, freshly loaded.
@@ -411,12 +428,14 @@ export function BookingFlow({
 
     // The only way to the confirmation screen. A verified booking is real, so it is
     // shown even if the visitor clicked elsewhere while the answer was on its way.
-    if (result.ok) {
+    // Booked only when confirmed, a request only when pending: anything else is not an appointment.
+    if (result.ok && answerOf(result.data) !== 'inactive') {
       navigate({ type: 'booked', confirmation: result.data });
       return;
     }
     if (openRequest.current !== request.requestId) return;
-    codeFailed(result.error, 'verify', request.codeLength);
+    if (result.ok) requestInactive(result.data.reference);
+    else codeFailed(result.error, 'verify', request.codeLength);
   }
 
   /** A new code by email; the previous one stops working and the hold is not extended. */
@@ -465,8 +484,13 @@ export function BookingFlow({
       const released = (await releasing.current) as Awaited<ReturnType<typeof engine.cancelBookingRequest>>;
       if (!released.ok && released.error.field === 'already_verified' && typed.length === request.codeLength) {
         const booked = await settle(engine.verifyBooking({ requestId: request.requestId, code: typed }));
-        if (booked.ok) {
+        if (booked.ok && answerOf(booked.data) !== 'inactive') {
           navigate({ type: 'booked', confirmation: booked.data });
+          return;
+        }
+        // Accepted earlier, but declined or not confirmed in time meanwhile: not a booking.
+        if (booked.ok || isInactive(booked.error)) {
+          requestInactive(booked.ok ? booked.data.reference : referenceOf(booked.error));
           return;
         }
       }

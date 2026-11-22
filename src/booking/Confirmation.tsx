@@ -11,6 +11,7 @@ import {
 import { Icon } from '../components/Icon';
 import { ContactLinks } from '../components/Notice';
 import { formatDuration, formatPrice, timeRange, timeZoneLabel } from '../lib/format';
+import { INACTIVE_TITLE, answerOf, inactiveNext } from '../lib/bookingStatus';
 import { StepHeading } from './parts';
 
 /**
@@ -36,8 +37,30 @@ export function Confirmation({
   onClose: () => void;
   onStartOver: () => void;
 }) {
-  const pending = confirmation.status === 'pending';
   const { locale, contact, name } = business;
+  // Only 'confirmed' is booked and only 'pending' is a request; the flow never brings anything else here.
+  const answer = answerOf(confirmation);
+  if (answer === 'inactive') {
+    return (
+      <div className="step step--done">
+        <div className="bk-card result">
+          <StepHeading ref={headingRef} step="done">
+            {INACTIVE_TITLE}
+          </StepHeading>
+          <p className="result__lede">{inactiveNext(confirmation.reference)}</p>
+          <div className="result__contact">
+            <ContactLinks contact={contact} />
+          </div>
+          <div className="result__acts">
+            <button type="button" className="btn btn--ink" onClick={onStartOver}>
+              Choose a new time
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const pending = answer === 'pending';
   const { timezone } = confirmation;
   const zone = timeZoneLabel(timezone, locale);
 
