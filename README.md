@@ -12,7 +12,7 @@ fictional salon in Portland, Oregon:
   website's own text, photos and colours.
 
 Booking runs on [`@profitstudio/booking-engine`](https://www.npmjs.com/package/@profitstudio/booking-engine)
-**2.0.0-beta.4** (pinned) with your own Supabase project and Resend for email.
+**2.0.0** (pinned) with your own Supabase project and Resend for email.
 
 ## 1. Try it (no accounts needed)
 
@@ -39,7 +39,7 @@ them in the dashboard once the booking backend is connected.
 You need a free Supabase project and a Resend account for booking emails.
 
 ```bash
-cp .env.example .env.local    # your Supabase Project URL + Publishable key
+cp .env.example .env.local    # your Supabase Project URL + Publishable key (Windows Command Prompt: copy .env.example .env.local)
 npx supabase@2 login          # once, in your own terminal
 npx booking-engine connect --admin you@example.com
 ```
@@ -83,7 +83,7 @@ Push this project to a private GitHub repository, then in Hostinger create a
 | `src/demo/` | The Live Demo's in-browser engine and sample data — used only by `dev:demo` / `build:demo`; a normal build contains none of it |
 | `supabase/` | The engine's database migrations and email function (managed by `npx booking-engine`; do not edit) |
 | `CLAUDE.md`, `BOOKING_ENGINE.md` | Rules Claude Code follows in this project |
-| `PHOTOS.md` | Where every photo came from (5 Pexels photos, 2 AI-generated) and the rules they follow |
+| `PHOTOS.md` | Where every photo came from (7 Pexels photos, and 4 for the Live Demo's sample services) and the rules they follow |
 
 ## Commands
 

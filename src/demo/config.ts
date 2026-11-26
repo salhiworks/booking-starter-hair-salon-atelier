@@ -27,10 +27,10 @@ export const demoConfig: DemoConfig = {
   // The site caches published content under this key (createSiteContentStore's default).
   resetKeys: ['pbe-site-content'],
   servicePhotos: {
-    'Cut & Style': photo(cutAndStyle, 'A stylist trims the ends of softly waved chestnut hair with scissors and a comb'),
-    'Blow-Dry & Style': photo(blowDry, 'A round brush lifts glossy, freshly blow-dried brown hair'),
-    Balayage: photo(balayage, 'Long hair with soft caramel and honey balayage, seen from behind'),
-    'Deep Conditioning Treatment': photo(conditioning, 'Hands work a conditioning mask through damp hair at the wash basin'),
+    'Cut & Style': photo(cutAndStyle, 'Hands trim a lock of light-brown hair with scissors'),
+    'Blow-Dry & Style': photo(blowDry, 'A round brush and a dryer lift glossy brown hair'),
+    Balayage: photo(balayage, 'Long, softly waved brown hair with lighter ends, seen from behind'),
+    'Deep Conditioning Treatment': photo(conditioning, 'Conditioner squeezed into a palm beside long, wet copper hair, seen from behind'),
   },
   customers: [
     { name: 'Maya Okafor', email: 'maya.okafor@example.com', phone: '+1 503 555 0118' },
