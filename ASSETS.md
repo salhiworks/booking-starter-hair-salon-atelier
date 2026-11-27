@@ -27,7 +27,7 @@ this starter stays within them: `PHOTOS.md`, "Terms and limits".
 
 | Package | Licence | Notes |
 |---|---|---|
-| `@profitstudio/booking-engine` 2.0.0 | MIT | The booking engine and the packaged dashboard |
+| `@profitstudio/booking-engine` 2.0.1 | MIT | The booking engine and the packaged dashboard |
 | `react`, `react-dom` | MIT | |
 | `@fontsource-variable/bodoni-moda`, `@fontsource-variable/jost` | OFL-1.1 | Typefaces |
 | `lucide-react` | ISC | Icons |
